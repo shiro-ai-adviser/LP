@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<!-- アクセス解析（GA4）。公開時に publish-shiro.sh が注入。測定IDは analytics.env -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-81VCRQPJ0X"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-81VCRQPJ0X');
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href*="buyma-onboard.shiro-hq.com"]'):null;if(a){gtag('event','cta_click',{link_url:a.href,page_path:location.pathname});}},true);</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BUYMA APIとは？できること・申請の流れ・対応ツール｜temaru</title>
+<meta name="description" content="BUYMA API（パーソナルショッパーAPI）とは何か。できること・できないこと、申請から使い始めるまでの流れ、費用、パスワードを渡さずに使える仕組みを、BUYMA公式の仕様書をもとにまとめました。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="theme-color" content="#0e2247" />
+<link rel="canonical" href="https://temaru.shiro-hq.com/buyma-api.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="temaru" />
+<meta property="og:title" content="BUYMA APIとは？できること・申請の流れ・対応ツール" />
+<meta property="og:description" content="BUYMA API（パーソナルショッパーAPI）でできること・できないこと、申請の流れ、費用、パスワードを渡さずに使える仕組みを、公式の仕様書をもとにまとめました。" />
+<meta property="og:image" content="https://temaru.shiro-hq.com/assets/og-brand.png" />
+<meta property="og:url" content="https://temaru.shiro-hq.com/buyma-api.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "BUYMA APIとは？できること・申請の流れ・対応ツール",
+      "description": "BUYMA API（パーソナルショッパーAPI）でできること・できないこと、申請の流れ、費用、パスワードを渡さずに使える仕組みを、公式の仕様書をもとにまとめました。",
+      "image": "https://temaru.shiro-hq.com/assets/og-brand.png",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "author": { "@type": "Organization", "name": "SHIRO", "url": "https://temaru.shiro-hq.com/" },
+      "publisher": { "@type": "Organization", "name": "SHIRO", "logo": { "@type": "ImageObject", "url": "https://temaru.shiro-hq.com/assets/logo.png" } },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": "https://temaru.shiro-hq.com/buyma-api.html" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "temaru", "item": "https://temaru.shiro-hq.com/" },
+        { "@type": "ListItem", "position": 2, "name": "BUYMA APIとは", "item": "https://temaru.shiro-hq.com/buyma-api.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "BUYMA APIは個人の出品者でも使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "BUYMAは出品者向けの申請フォームを用意しています。まだ出店していない人も申請できると案内されています。審査の基準はBUYMAが決めるので、詳しくは申請時の案内を見てください。" } },
+        { "@type": "Question", "name": "過去の注文もBUYMA APIで取れますか？", "acceptedAnswer": { "@type": "Answer", "text": "取れません。受注APIで取れるのは、API連携（認証）のあとに処理された注文だけと案内されています。" } },
+        { "@type": "Question", "name": "プログラムが書けなくてもBUYMA APIを使えますか？", "acceptedAnswer": { "@type": "Answer", "text": "BUYMA API自体は開発者向けの仕組みなので、そのまま使うにはプログラムが要ります。書かずに使いたい場合は、BUYMA APIに対応したツールを通して使います。" } },
+        { "@type": "Question", "name": "BUYMA APIを使うとアカウント停止になりませんか？", "acceptedAnswer": { "@type": "Answer", "text": "BUYMAは公式ページで、このAPIを公式ガイドラインとAPI利用規約に沿った公式の連携手段と説明しています。ただし、出品する商品や使い方がBUYMAの規約に反すれば、APIを使っていても問題になります。" } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  .crumbs{font-size:12.5px;color:var(--mut);margin:0 0 6px}
+  .crumbs a{color:var(--mut)}
+  .crumbs span{margin:0 6px}
+  .phero .meta{font-size:12.5px;color:var(--mut);margin-top:14px}
+  .art{padding:44px 0 64px}
+  .art .wrap{max-width:780px}
+  .art h2{font-size:clamp(21px,2.6vw,25px);line-height:1.45;color:var(--navy);font-weight:900;margin:52px 0 14px;padding-bottom:10px;border-bottom:2px solid var(--line);letter-spacing:-.01em}
+  .art h3{font-size:17px;color:var(--navy);margin:28px 0 8px}
+  .art p,.art li{font-size:15.5px;line-height:1.95}
+  .art p{margin:0 0 16px}
+  .art ul,.art ol{padding-left:1.4em;margin:0 0 18px}
+  .art li{margin-bottom:6px}
+  .art a{color:var(--accent-d)}
+  .art .toc{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:8px 0 8px}
+  .art .toc b{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+  .art .toc ol{margin:0}
+  .art .toc li{font-size:14.5px;margin:2px 0}
+  .art table{width:100%;min-width:0;border-collapse:collapse;margin:6px 0 18px;font-size:14.5px}
+  .art th,.art td{border:1px solid var(--line);padding:10px 12px;vertical-align:top;text-align:left;line-height:1.75}
+  .art thead th{background:var(--cream);color:var(--navy);white-space:nowrap}
+  .art tbody th{white-space:nowrap;background:#fbfcfe}
+  .art .src{font-size:12.5px;color:var(--mut);margin-top:-8px}
+  .art .cta{background:linear-gradient(135deg,#ecf6fd,#dceffb);border:1px solid #a9dcf5;border-radius:18px;padding:22px 24px;margin:34px 0}
+  .art .cta p{margin:0 0 14px;font-size:15px}
+  .art .cta .btn{color:var(--navy)}
+  .art .faq{margin-top:10px}
+  .art .faq .a{font-size:14.5px}
+  .art .note{font-size:12.5px;color:var(--mut);line-height:1.9;margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
+  @media(max-width:560px){
+    .art p,.art li{font-size:15px}
+    .art th,.art td{padding:8px 9px;font-size:13.5px}
+    .art tbody th{white-space:normal}
+    .art .cta .btn{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap bar">
+    <a class="logo" href="index.html"><img src="assets/logo.png" alt="temaru" /></a>
+    <nav class="links">
+      <a href="index.html">temaruとは</a>
+      <a class="cta" href="https://buyma-onboard.shiro-hq.com/?from=auto">無料で始める</a>
+    </nav>
+  </div>
+</header>
+
+<div class="phero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="パンくずリスト"><a href="index.html">temaru</a><span>›</span>BUYMA APIとは</nav>
+    <h1>BUYMA APIとは？<br />できること・申請の流れ・対応ツール</h1>
+    <p>BUYMA API（パーソナルショッパーAPI）で何ができて、どう申し込み、どうつなぐのか。BUYMA公式の仕様書をもとに、出品者向けにまとめました。</p>
+    <p class="meta">2026年12月8日 ／ BUYMA出品支援ツール temaru（運営 SHIRO）</p>
+  </div>
+</div>
+
+<main class="art">
+  <div class="wrap">
+
+    <div class="toc">
+      <b>このページの内容</b>
+      <ol>
+        <li><a href="#what">BUYMA APIとは</a></li>
+        <li><a href="#can">BUYMA APIでできること</a></li>
+        <li><a href="#cannot">できないこと</a></li>
+        <li><a href="#apply">申請から使い始めるまでの流れ</a></li>
+        <li><a href="#cost">費用と利用の決まり</a></li>
+        <li><a href="#oauth">パスワードを渡さずに使える仕組み</a></li>
+        <li><a href="#tools">自分で開発するか、対応ツールを使うか</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+      </ol>
+    </div>
+
+    <h2 id="what">BUYMA APIとは</h2>
+    <p>BUYMA APIは、BUYMAを運営する株式会社エニグモが出品者向けに公開している公式のAPIです。正式な名前は「パーソナルショッパーAPI」です。</p>
+    <p>APIは、ソフトウェア同士がデータをやり取りするための窓口です。BUYMA APIを使うと、BUYMAの画面を開かずに、外部のシステムやツールから商品を登録したり、注文の情報を取り出したりできます。仕様書では「BUYMA出品者がbuyma.comの画面を使わずに、自身のデータを参照・操作して出品活動を効率化できるAPI」と説明されています。</p>
+    <p>BUYMAの出品を自動にするツールには、ブラウザを自動で操作するものもあります。BUYMA APIは、BUYMA自身が用意した入口です。BUYMAは紹介ページで、このAPIを「公式ガイドラインおよびAPI利用規約に準拠した唯一の公式連携手段」と書いています。</p>
+
+    <h2 id="can">BUYMA APIでできること</h2>
+    <p>BUYMAの紹介ページでは、出品から発送までを4つのAPIに分けて説明しています。</p>
+    <table>
+      <thead><tr><th>API</th><th>できること</th></tr></thead>
+      <tbody>
+        <tr><th>商品API</th><td>商品の登録・更新。公開、下書き、出品停止、削除を切り替えられます</td></tr>
+        <tr><th>在庫API</th><td>色・サイズごとの在庫の書き換え。ほかの売り場で売れたときに、BUYMA側の在庫を合わせられます</td></tr>
+        <tr><th>受注API</th><td>注文の情報の取得</td></tr>
+        <tr><th>発送API</th><td>発送の連絡と追跡番号の登録</td></tr>
+      </tbody>
+    </table>
+    <p>このほか、注文が入った・状態が変わったといった知らせを、Webhookで受け取れます。商品を送った結果もWebhookで返ってくるので、受け取る口を用意しておくと結果を追いやすくなります。</p>
+    <p>商品APIには、仕様書で上限が決められている項目があります。たとえば商品画像は20枚まで、商品コメントは3,000文字まで、購入期限は90日先までです。商品名やブランド、カテゴリ、買付地、発送地などは、公開したあとに変えられません。細かい値は変わることがあるので、使う前に<a href="https://specification.personal-shopper-api.buyma.com/api/products_json/" target="_blank" rel="noopener">商品APIの仕様書</a>で確かめてください。</p>
+
+    <h2 id="cannot">できないこと</h2>
+    <p>仕様書には、配送方法の一覧を取るAPIは無いと書かれています。配送方法のIDは、BUYMAの配送方法管理ページで確かめて使います。</p>
+    <p>私たちが仕様書を読んだかぎりでは、ほかにも次のものは見当たりませんでした。</p>
+    <ul>
+      <li>出品中の商品の一覧を取り出す</li>
+      <li>アクセス数やお気に入りの数を取り出す</li>
+      <li>購入者とのメッセージをやり取りする</li>
+    </ul>
+    <p>このあたりは、これまでどおりBUYMAの画面で行います。</p>
+
+    <div class="cta">
+      <p><b>プログラムを書かずにBUYMA APIで出品したい方へ。</b>temaruは、商品情報を取り込むと、BUYMA APIで出品まで進めるツールです。2週間無料で、クレジットカードの登録は要りません。</p>
+      <a class="btn" href="index.html">temaruを見てみる</a>
+    </div>
+
+    <h2 id="apply">申請から使い始めるまでの流れ</h2>
+    <p>BUYMA APIは、申請して認められた人が使えます。BUYMAの紹介ページでは、次の4段階で案内されています。</p>
+    <ol>
+      <li><b>利用申請</b>：申請フォームから、事業の内容と連携するシステムを伝えます。</li>
+      <li><b>審査・アカウント準備</b>：事務局が内容を確認し、連絡が来ます。まだ出店していない人には、出店の手続きもあわせて案内されます。</li>
+      <li><b>認証・テスト接続</b>：OAuthという仕組みでアクセストークンを受け取り、サンドボックス（本番に影響しない試し用の環境）で動きを確かめます。</li>
+      <li><b>本番連携スタート</b>：本番環境の利用が許可されたら、商品・在庫・受注・発送の連携を始めます。</li>
+    </ol>
+    <p>申請フォームは、自分のショップを運営する「出品者向け」と、ツールを提供する「接続事業者向け」の2種類があります。自分のショップで使うなら、出品者向けから申し込みます。まだBUYMAの会員でない人は、先に会員登録が要ります。申請から利用開始までの日数は決まっておらず、BUYMAから順に連絡が来ると案内されています。</p>
+    <p>申請フォームと利用規約は、<a href="https://www.buyma.com/buyer/psapi/" target="_blank" rel="noopener">BUYMA公式APIの紹介ページ</a>と<a href="https://specification.personal-shopper-api.buyma.com/" target="_blank" rel="noopener">仕様書のトップページ</a>から開けます。</p>
+
+    <h2 id="cost">費用と利用の決まり</h2>
+    <p>BUYMAの紹介ページでは、APIの初期費用・月額費用はかからず、商品が売れたときの手数料だけと案内されています。ただし、APIに対応したツールを使う場合は、そのツールの利用料が別にかかります。</p>
+    <p>使える回数には上限があります。仕様書では、連携した会員ごとに、すべてのAPIを合わせて1時間に5,000回、商品APIは24時間に2,500回とされています。超えると、しばらく受け付けてもらえません（<a href="https://specification.personal-shopper-api.buyma.com/api/rate_limit/" target="_blank" rel="noopener">APIレート制限</a>）。</p>
+    <p>紹介ページには、守ることとして次の3つが挙がっています。</p>
+    <ul>
+      <li>短い時間に大量のリクエストを送るなど、サーバーに負担をかけない</li>
+      <li>アクセストークンなどの認証情報を、きちんと管理し、第三者に渡さない</li>
+      <li>BUYMAの利用規約や出品ガイドラインに反する商品を出さない</li>
+    </ul>
+
+    <h2 id="oauth">パスワードを渡さずに使える仕組み</h2>
+    <p>BUYMA APIは、OAuth 2.0という仕組みで接続します。流れは次のとおりです。</p>
+    <ol>
+      <li>ツールの側で、BUYMAの認証ページを開きます。</li>
+      <li>出品者本人がBUYMAにログインし、そのツールに許可を出します。</li>
+      <li>BUYMAが、そのツール専用の鍵（アクセストークン）を発行します。</li>
+      <li>ツールは、その鍵でAPIを呼びます。</li>
+    </ol>
+    <p>BUYMAへのログインは、BUYMAの画面で本人が行います。ツールにBUYMAのパスワードを入力することはありません。外注さんにIDとパスワードを預けて出品を頼むやり方とは、ここが違います。発行した鍵は、仕様書の手順で無効にできます（<a href="https://specification.personal-shopper-api.buyma.com/oauth/obtain_access_token/" target="_blank" rel="noopener">アクセストークンの取得方法</a>）。</p>
+
+    <h2 id="tools">自分で開発するか、対応ツールを使うか</h2>
+        <h3>自分で開発する</h3>
+    <p>自社のECサイトや在庫管理のシステムがあり、エンジニアがいるなら、仕様書を見ながら自分でつなげられます。サンドボックスがあるので、本番の商品を触らずに試せます。BUYMAのカテゴリやブランドのIDの一覧は、開発者向けの管理サイト（BUYMA Partners）から手に入ります。</p>
+    <h3>BUYMA APIに対応したツールを使う</h3>
+    <p>プログラムを書かずに使いたいなら、BUYMA APIに対応したツールを選びます。私たちが作っているtemaruもその1つです。</p>
+    <ul>
+      <li>商品情報を取り込むと、ブランドや仕入価格が入ります。足りない項目は候補から選ぶだけです</li>
+      <li>出品はBUYMA APIで行います。ブラウザを自動で操作するやり方ではありません</li>
+      <li>BUYMAとの接続はOAuthです。temaruにBUYMAのパスワードを入力することはありません</li>
+      <li>出品は裏側で進むので、パソコンを開いたままにしておく必要はありません</li>
+    </ul>
+    <p>BUYMAの承認が下りたあと、temaruとつなぐ作業は5分ほどです。使い始めるときは、申請からつなぐまでの手順をお送りします。</p>
+
+    <h2 id="faq">よくある質問</h2>
+    <div class="faq">
+      <details open><summary>BUYMA APIは個人の出品者でも使えますか？</summary><div class="a">BUYMAは出品者向けの申請フォームを用意しています。まだ出店していない人も申請できると案内されています。審査の基準はBUYMAが決めるので、詳しくは申請時の案内を見てください。</div></details>
+      <details><summary>過去の注文もBUYMA APIで取れますか？</summary><div class="a">取れません。受注APIで取れるのは、API連携（認証）のあとに処理された注文だけと案内されています。</div></details>
+      <details><summary>プログラムが書けなくてもBUYMA APIを使えますか？</summary><div class="a">BUYMA API自体は開発者向けの仕組みなので、そのまま使うにはプログラムが要ります。書かずに使いたい場合は、BUYMA APIに対応したツールを通して使います。</div></details>
+      <details><summary>BUYMA APIを使うとアカウント停止になりませんか？</summary><div class="a">BUYMAは公式ページで、このAPIを公式ガイドラインとAPI利用規約に沿った公式の連携手段と説明しています。ただし、出品する商品や使い方がBUYMAの規約に反すれば、APIを使っていても問題になります。</div></details>
+    </div>
+
+    <div class="cta">
+      <p><b>BUYMA APIでの出品を、2週間無料で試せます。</b>クレジットカードの登録は要りません。無料期間が終わっても、自動で課金されることはありません。</p>
+      <a class="btn" href="https://buyma-onboard.shiro-hq.com/?from=auto">無料で始める</a>
+      <p style="margin:14px 0 0;font-size:13.5px"><a href="index.html">temaruの紹介ページを見る →</a></p>
+    </div>
+
+    <p class="note">このページは、2026年12月8日時点のBUYMA公式の紹介ページと<a href="https://specification.personal-shopper-api.buyma.com/" target="_blank" rel="noopener">パーソナルショッパーAPIの仕様書</a>をもとに書いています。仕様や規約は変わることがあるので、最新の内容は公式でご確認ください。temaruはSHIROが独立して提供するツールで、BUYMAの公式サービスではありません。BUYMAは株式会社エニグモの商標です。</p>
+  </div>
+</main>
+
+<footer>
+  <img class="flogo" src="assets/logo-mark.png" alt="temaruのロゴマーク" />
+  temaru（テマル）｜BUYMA出品支援ツール ／ 運営 SHIRO<br>
+  BUYMAは株式会社エニグモの商標です。本サービスは株式会社エニグモが提供するBUYMAの公式サービスではありません（SHIROが独立して提供する出品支援ツールです）。<br>
+  <a href="terms.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">利用規約</a>　<a href="tokushoho.html" style="color:inherit;text-decoration:underline">特定商取引法に基づく表記</a>
+</footer>
+<script>
+// LP と同じ：招待URL（?from=合言葉）で来た人は、申込ボタンにも同じ合言葉を渡す。
+(function () {
+  var from = "";
+  try { from = new URLSearchParams(location.search).get("from") || ""; } catch (e) {}
+  if (!/^[a-z0-9]{6,16}$/.test(from)) {
+    try { from = sessionStorage.getItem("temaruFrom") || ""; } catch (e) { from = ""; }
+    if (!/^[a-z0-9]{6,16}$/.test(from)) return;
+  } else {
+    try { sessionStorage.setItem("temaruFrom", from); } catch (e) {}
+  }
+  document.querySelectorAll('a[href^="https://buyma-onboard.shiro-hq.com/"]').forEach(function (a) {
+    var u = new URL(a.href);
+    u.searchParams.set("from", from);
+    a.href = u.toString();
+  });
+})();
+</script>
+</body>
+</html>
